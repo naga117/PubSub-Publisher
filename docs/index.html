@@ -3,11 +3,51 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>PubSub Publisher Releases</title>
+    <title>PubSub Publisher for Google Cloud Pub/Sub | macOS Desktop App</title>
     <meta
       name="description"
-      content="Download build versions, view changelogs, track downloads, and read user reviews for PubSub Publisher."
+      content="PubSub Publisher is a macOS desktop app for Google Cloud Pub/Sub. Download release builds, publish single or bulk messages, attach attributes, and review changelogs."
     />
+    <meta
+      name="robots"
+      content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1"
+    />
+    <link rel="canonical" href="https://naga117.github.io/PubSub-Publisher/" />
+    <link rel="sitemap" type="application/xml" href="./sitemap.xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="PubSub Publisher for Google Cloud Pub/Sub" />
+    <meta
+      property="og:description"
+      content="A macOS desktop app for publishing Google Cloud Pub/Sub messages, downloading releases, and reviewing changelogs."
+    />
+    <meta property="og:url" content="https://naga117.github.io/PubSub-Publisher/" />
+    <meta property="og:site_name" content="PubSub Publisher" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="PubSub Publisher for Google Cloud Pub/Sub" />
+    <meta
+      name="twitter:description"
+      content="A macOS desktop app for publishing Google Cloud Pub/Sub messages and downloading release builds."
+    />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "PubSub Publisher",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "macOS",
+        "description": "PubSub Publisher is a macOS desktop app for Google Cloud Pub/Sub with support for single-message publishing, bulk CSV or TSV publishing, attributes, and release downloads.",
+        "url": "https://naga117.github.io/PubSub-Publisher/",
+        "downloadUrl": "https://github.com/naga117/PubSub-Publisher/releases/latest",
+        "sameAs": [
+          "https://github.com/naga117/PubSub-Publisher",
+          "https://github.com/naga117/PubSub-Publisher/releases"
+        ],
+        "publisher": {
+          "@type": "Person",
+          "name": "naga117"
+        }
+      }
+    </script>
     <link rel="stylesheet" href="./styles.css" />
     <script defer src="./site-config.js"></script>
     <script defer src="./app.js"></script>
@@ -18,17 +58,60 @@
         <p class="eyebrow">Release Hub</p>
         <h1>PubSub Publisher</h1>
         <p class="subtitle">
-          Download each release, view the changelog, track total downloads, and collect user reviews in one place.
+          A macOS desktop app for Google Cloud Pub/Sub that lets you publish messages, attach attributes, run bulk sends from CSV or TSV files, and download release builds from GitHub.
         </p>
-        <p id="repoLine" class="repo-line"></p>
+        <p id="repoLine" class="repo-line">
+          Repository:
+          <a href="https://github.com/naga117/PubSub-Publisher">naga117/PubSub-Publisher</a>
+        </p>
         <div class="hero-actions">
-          <a id="latestDownloadLink" class="button" href="#" target="_blank" rel="noopener noreferrer">Download Latest Build</a>
-          <a id="githubReleasesLink" class="button button-secondary" href="#" target="_blank" rel="noopener noreferrer">Open GitHub Releases</a>
+          <a
+            id="latestDownloadLink"
+            class="button"
+            href="https://github.com/naga117/PubSub-Publisher/releases/latest"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Download Latest Build</a
+          >
+          <a
+            id="githubReleasesLink"
+            class="button button-secondary"
+            href="https://github.com/naga117/PubSub-Publisher/releases"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Open GitHub Releases</a
+          >
         </div>
       </div>
     </header>
 
     <main class="container">
+      <noscript>
+        <section class="panel noscript-note">
+          <p>
+            JavaScript is required to load live release stats from GitHub, but the source repository and release
+            downloads are still available from the links above.
+          </p>
+        </section>
+      </noscript>
+
+      <section class="panel">
+        <div class="section-header">
+          <h2>About the App</h2>
+        </div>
+        <p class="intro-copy">
+          PubSub Publisher is a desktop application for macOS that helps developers and cloud teams send messages to
+          Google Cloud Pub/Sub without writing a custom publisher script for every test or operational task.
+        </p>
+        <ul class="feature-list">
+          <li>Publish single messages to a Google Cloud Pub/Sub topic.</li>
+          <li>Run bulk publishes from CSV or TSV files for larger test datasets.</li>
+          <li>Attach custom Pub/Sub attributes and inspect publish activity in the UI.</li>
+          <li>Authenticate with Application Default Credentials or a service account JSON file.</li>
+          <li>Download packaged app releases and review version-by-version changelogs from GitHub.</li>
+        </ul>
+      </section>
+
       <section class="panel">
         <div class="section-header">
           <h2>Project Stats</h2>
@@ -74,7 +157,10 @@
     </main>
 
     <footer class="container footer">
-      <p>Powered by GitHub Releases, GitHub Pages, and GitHub Discussions.</p>
+      <p>
+        Powered by GitHub Releases, GitHub Pages, and GitHub Discussions.
+        <a href="https://github.com/naga117/PubSub-Publisher">View the source repository</a>.
+      </p>
     </footer>
   </body>
 </html>

@@ -287,7 +287,9 @@
       config.releasesPerPage || 30
     )}`;
 
-    repoLineEl.textContent = `Repository: ${owner}/${repo}`;
+    repoLineEl.innerHTML = `Repository: <a href="https://github.com/${owner}/${repo}" target="_blank" rel="noopener noreferrer">${escapeHtml(
+      `${owner}/${repo}`
+    )}</a>`;
     githubReleasesLinkEl.href = releasesUrl;
     configureReviewSection(owner, repo);
     setStatus("Loading releases from GitHub API...");
