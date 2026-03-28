@@ -177,6 +177,27 @@ button:hover,
   color: var(--danger);
 }
 
+.intro-copy {
+  margin: 0;
+  color: var(--muted);
+  max-width: 78ch;
+}
+
+.feature-list {
+  margin: 0.85rem 0 0;
+  padding-left: 1.2rem;
+  color: var(--text);
+}
+
+.feature-list li + li {
+  margin-top: 0.45rem;
+}
+
+.noscript-note p {
+  margin: 0;
+  color: var(--muted);
+}
+
 .release-list {
   display: grid;
   gap: 0.9rem;
