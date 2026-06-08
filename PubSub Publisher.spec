@@ -8,7 +8,7 @@ BASE_DIR = Path(globals().get("SPECPATH", Path.cwd())).resolve()
 ASSETS_DIR = BASE_DIR / "pubsub_publisher" / "assets"
 ICON_FILE = ASSETS_DIR / "AppIcon.icns"
 ICON = str(ICON_FILE) if ICON_FILE.exists() else None
-APP_VERSION = "1.0.2"
+APP_VERSION = "1.0.3"
 TARGET_ARCH = os.environ.get("PUBSUB_TARGET_ARCH")
 if TARGET_ARCH not in {"arm64", "x86_64"}:
     raise ValueError(
