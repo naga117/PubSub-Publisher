@@ -9,8 +9,8 @@ A macOS desktop app to publish messages to Google Cloud Pub/Sub with optional at
 - Native macOS menu bar with `File`, `Edit`, `View`, `Window`, and `Help`
 
 ## Requirements
-- Python 3.9+
-- macOS 10.13+
+- Python 3.9+ for development
+- macOS 13+
 - Google Cloud Project with Pub/Sub enabled
 
 ## Setup
@@ -37,12 +37,23 @@ python -m pubsub_publisher.main
 ```
 
 ## Build macOS App (PyInstaller)
+Release builds are published separately for:
+- Apple Silicon (`arm64`): M1, M2, M3, M4, and later
+- Intel (`x86_64`)
+
+Build with a native Python environment matching the requested architecture:
 ```bash
 pip install pyinstaller
-python build_pyinstaller.py
+python build_pyinstaller.py --target-arch arm64
+# or, from an Intel Python environment:
+python build_pyinstaller.py --target-arch x86_64
 ```
 
 The app bundle will be in `dist-launcher/PubSub Publisher.app`.
+
+The build script rejects cross-architecture environments. On Apple Silicon, an
+Intel Python running through Rosetta can build `x86_64`, while a native Python
+builds `arm64`.
 
 ## Release Process (GitHub + Changelog)
 This repository includes automated GitHub releases for each semantic version tag (`vX.Y.Z`).
@@ -68,8 +79,9 @@ git push origin <your-branch> --follow-tags
 4. GitHub Actions workflow `.github/workflows/release.yml` automatically:
 - validates tag version matches `__version__`
 - extracts notes for that version from `CHANGELOG.md`
-- builds the macOS `.app` bundle with PyInstaller
-- uploads a downloadable ZIP + SHA256 checksum to GitHub Release assets
+- builds native Apple Silicon and Intel macOS `.app` bundles
+- verifies the Mach-O architecture of each app
+- uploads both ZIP files and SHA256 checksums to GitHub Release assets
 
 ## Recent Improvements
 - Reused Pub/Sub clients to reduce publish overhead

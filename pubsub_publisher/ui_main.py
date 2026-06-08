@@ -1,5 +1,6 @@
 import csv
 import html
+import platform
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -35,6 +36,15 @@ from .config import add_project, load_config, remove_project, save_config
 from .models import LogEntry
 from .validators import normalize_attribute_rows, validate_required_fields
 from .worker import BulkPublishWorker, ListTopicsWorker, PublishWorker
+
+
+def _architecture_label() -> str:
+    architecture = platform.machine().lower()
+    if architecture in {"arm64", "aarch64"}:
+        return "Apple Silicon"
+    if architecture in {"x86_64", "amd64"}:
+        return "Intel"
+    return architecture or "Unknown"
 
 
 class AttributeRow(QWidget):
@@ -327,7 +337,7 @@ class MainWindow(QMainWindow):
         help_menu.addAction(about_action)
 
     def _build_version_label(self) -> QLabel:
-        label = QLabel(f"Version: {__version__}")
+        label = QLabel(f"Version: {__version__} ({_architecture_label()})")
         label.setStyleSheet("color: #555;")
         label.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
         label.setToolTip("Installed application version")
@@ -337,7 +347,7 @@ class MainWindow(QMainWindow):
         QMessageBox.about(
             self,
             "About PubSub Publisher",
-            f"PubSub Publisher\nVersion {__version__}",
+            f"PubSub Publisher\nVersion {__version__}\nBuild: {_architecture_label()}",
         )
 
     def _bring_to_front(self) -> None:

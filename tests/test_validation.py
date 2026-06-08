@@ -1,5 +1,7 @@
 import unittest
+from unittest.mock import patch
 
+from pubsub_publisher.ui_main import _architecture_label
 from pubsub_publisher.validators import normalize_attribute_rows, validate_required_fields
 
 
@@ -25,6 +27,14 @@ class TestValidation(unittest.TestCase):
         rows = (("key", "v1"), ("key", "v2"))
         with self.assertRaises(ValueError):
             normalize_attribute_rows(rows)
+
+    @patch("pubsub_publisher.ui_main.platform.machine", return_value="arm64")
+    def test_apple_silicon_architecture_label(self, _mock_machine) -> None:
+        self.assertEqual(_architecture_label(), "Apple Silicon")
+
+    @patch("pubsub_publisher.ui_main.platform.machine", return_value="x86_64")
+    def test_intel_architecture_label(self, _mock_machine) -> None:
+        self.assertEqual(_architecture_label(), "Intel")
 
 
 if __name__ == "__main__":

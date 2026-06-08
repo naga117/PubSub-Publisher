@@ -1,4 +1,5 @@
 # -*- mode: python ; coding: utf-8 -*-
+import os
 from pathlib import Path
 
 from PyInstaller.utils.hooks import collect_submodules
@@ -8,6 +9,12 @@ ASSETS_DIR = BASE_DIR / "pubsub_publisher" / "assets"
 ICON_FILE = ASSETS_DIR / "AppIcon.icns"
 ICON = str(ICON_FILE) if ICON_FILE.exists() else None
 APP_VERSION = "1.0.2"
+TARGET_ARCH = os.environ.get("PUBSUB_TARGET_ARCH")
+if TARGET_ARCH not in {"arm64", "x86_64"}:
+    raise ValueError(
+        "PUBSUB_TARGET_ARCH must be set to 'arm64' or 'x86_64'. "
+        "Run the build through build_pyinstaller.py."
+    )
 
 hiddenimports = []
 hiddenimports += collect_submodules("google.cloud.pubsub_v1")
@@ -43,7 +50,7 @@ exe = EXE(
     console=False,
     disable_windowed_traceback=False,
     argv_emulation=True,
-    target_arch=None,
+    target_arch=TARGET_ARCH,
     codesign_identity=None,
     entitlements_file=None,
     icon=ICON,
@@ -65,5 +72,6 @@ app = BUNDLE(
     info_plist={
         "CFBundleShortVersionString": APP_VERSION,
         "CFBundleVersion": APP_VERSION,
+        "LSMinimumSystemVersion": "13.0",
     },
 )
