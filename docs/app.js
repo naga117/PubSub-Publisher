@@ -6,7 +6,10 @@
   const latestPublishedEl = document.getElementById("latestPublished");
   const releaseListEl = document.getElementById("releaseList");
   const refreshButton = document.getElementById("refreshButton");
-  const latestDownloadLinkEl = document.getElementById("latestDownloadLink");
+  const latestAppleSiliconDownloadLinkEl = document.getElementById(
+    "latestAppleSiliconDownloadLink"
+  );
+  const latestIntelDownloadLinkEl = document.getElementById("latestIntelDownloadLink");
   const githubReleasesLinkEl = document.getElementById("githubReleasesLink");
   const repoLineEl = document.getElementById("repoLine");
   const discussionsLinkEl = document.getElementById("discussionsLink");
@@ -147,13 +150,28 @@
     return html.join("");
   }
 
-  function pickLatestAsset(release) {
+  function pickArchitectureAsset(release, architecture) {
     if (!release || !Array.isArray(release.assets) || release.assets.length === 0) {
       return null;
     }
 
-    const zipAsset = release.assets.find((asset) => asset.name.toLowerCase().endsWith(".zip"));
-    return zipAsset || release.assets[0];
+    return release.assets.find((asset) => {
+      const name = asset.name.toLowerCase();
+      return name.endsWith(".zip") && name.includes(`-${architecture.toLowerCase()}-`);
+    });
+  }
+
+  function configureDownloadLink(element, asset, label) {
+    if (asset) {
+      element.href = asset.browser_download_url;
+      element.textContent = label;
+      element.removeAttribute("aria-disabled");
+      return;
+    }
+
+    element.href = "#";
+    element.textContent = `${label} (unavailable)`;
+    element.setAttribute("aria-disabled", "true");
   }
 
   function releaseDownloadTotal(release) {
@@ -169,16 +187,16 @@
     latestVersionEl.textContent = latest ? latest.tag_name || latest.name || "-" : "-";
     latestPublishedEl.textContent = latest ? formatDate(latest.published_at) : "-";
 
-    const latestAsset = pickLatestAsset(latest);
-    if (latestAsset) {
-      latestDownloadLinkEl.href = latestAsset.browser_download_url;
-      latestDownloadLinkEl.textContent = `Download ${latestAsset.name}`;
-      latestDownloadLinkEl.removeAttribute("aria-disabled");
-    } else {
-      latestDownloadLinkEl.href = "#";
-      latestDownloadLinkEl.textContent = "No build asset found";
-      latestDownloadLinkEl.setAttribute("aria-disabled", "true");
-    }
+    configureDownloadLink(
+      latestAppleSiliconDownloadLinkEl,
+      pickArchitectureAsset(latest, "arm64"),
+      "Download for Apple Silicon"
+    );
+    configureDownloadLink(
+      latestIntelDownloadLinkEl,
+      pickArchitectureAsset(latest, "x86_64"),
+      "Download for Intel"
+    );
   }
 
   function renderReleases(releases) {

@@ -4,6 +4,17 @@ All notable changes to this project will be documented in this file.
 
 The format is based on Keep a Changelog and this project follows Semantic Versioning.
 
+## [Unreleased]
+
+### Added
+- Add native Apple Silicon and Intel release builds with architecture verification.
+- Show the installed build architecture in Settings and the About dialog.
+- Add architecture-specific download buttons to the release website.
+
+### Changed
+- Require macOS 13 or newer for current Qt 6 release builds.
+- Make local PyInstaller builds explicitly select and validate their target architecture.
+
 ## [1.0.2] - 2026-03-01
 
 ### Added
@@ -35,4 +46,3 @@ The format is based on Keep a Changelog and this project follows Semantic Versio
 
 ### Fixed
 - Fixed bundled macOS app startup failure caused by relative import resolution.
-

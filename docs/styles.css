@@ -94,6 +94,11 @@ h1 {
   border-color: var(--brand-hover);
 }
 
+.button[aria-disabled="true"] {
+  pointer-events: none;
+  opacity: 0.55;
+}
+
 .button-secondary {
   background: #ffffff;
   color: var(--brand);

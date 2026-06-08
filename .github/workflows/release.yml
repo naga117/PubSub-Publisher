@@ -9,8 +9,17 @@ permissions:
   contents: write
 
 jobs:
-  publish-release:
-    runs-on: macos-latest
+  build:
+    name: Build macOS ${{ matrix.arch }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: arm64
+            runner: macos-15
+          - arch: x86_64
+            runner: macos-15-intel
+    runs-on: ${{ matrix.runner }}
 
     steps:
       - name: Checkout repository
@@ -28,6 +37,16 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt pyinstaller
+
+      - name: Verify native build environment
+        env:
+          EXPECTED_ARCH: ${{ matrix.arch }}
+        run: |
+          PYTHON_ARCH="$(python -c 'import platform; print(platform.machine())')"
+          if [ "${PYTHON_ARCH}" != "${EXPECTED_ARCH}" ]; then
+            echo "Expected ${EXPECTED_ARCH} Python, found ${PYTHON_ARCH}"
+            exit 1
+          fi
 
       - name: Resolve release version
         id: vars
@@ -59,30 +78,78 @@ jobs:
             exit 1
           fi
 
-      - name: Build release notes from changelog
-        env:
-          TAG_VERSION: ${{ steps.vars.outputs.tag_version }}
-        run: |
-          python scripts/extract_changelog.py "${TAG_VERSION}" > release_notes.md
+      - name: Run tests
+        run: python -m unittest discover -s tests -v
 
       - name: Build macOS app bundle
-        run: |
-          python build_pyinstaller.py
+        env:
+          TARGET_ARCH: ${{ matrix.arch }}
+        run: python build_pyinstaller.py --target-arch "${TARGET_ARCH}"
 
-      - name: Package downloadable artifact
+      - name: Verify and package downloadable artifact
         env:
           TAG_VERSION: ${{ steps.vars.outputs.tag_version }}
+          TARGET_ARCH: ${{ matrix.arch }}
         run: |
           APP_PATH="dist-launcher/PubSub Publisher.app"
-          ZIP_NAME="PubSub-Publisher-macOS-v${TAG_VERSION}.zip"
+          EXECUTABLE_PATH="${APP_PATH}/Contents/MacOS/PubSub Publisher"
+          ZIP_NAME="PubSub-Publisher-macOS-${TARGET_ARCH}-v${TAG_VERSION}.zip"
 
           if [ ! -d "${APP_PATH}" ]; then
             echo "Expected app bundle was not found at ${APP_PATH}"
             exit 1
           fi
 
+          BINARY_ARCHS="$(lipo -archs "${EXECUTABLE_PATH}")"
+          if [ "${BINARY_ARCHS}" != "${TARGET_ARCH}" ]; then
+            echo "Expected ${TARGET_ARCH} app executable, found: ${BINARY_ARCHS}"
+            exit 1
+          fi
+
           ditto -c -k --keepParent "${APP_PATH}" "${ZIP_NAME}"
           shasum -a 256 "${ZIP_NAME}" > "${ZIP_NAME}.sha256"
+
+      - name: Upload architecture artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-${{ matrix.arch }}-${{ steps.vars.outputs.tag_version }}
+          path: |
+            PubSub-Publisher-macOS-${{ matrix.arch }}-v${{ steps.vars.outputs.tag_version }}.zip
+            PubSub-Publisher-macOS-${{ matrix.arch }}-v${{ steps.vars.outputs.tag_version }}.zip.sha256
+          if-no-files-found: error
+
+  publish-release:
+    needs: build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Resolve release version
+        id: vars
+        run: |
+          TAG_VERSION="${GITHUB_REF_NAME#v}"
+          echo "tag_version=${TAG_VERSION}" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Build release notes from changelog
+        env:
+          TAG_VERSION: ${{ steps.vars.outputs.tag_version }}
+        run: python scripts/extract_changelog.py "${TAG_VERSION}" > release_notes.md
+
+      - name: Download architecture artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: macos-*-${{ steps.vars.outputs.tag_version }}
+          path: release-assets
+          merge-multiple: true
 
       - name: Create GitHub release
         uses: softprops/action-gh-release@v2
@@ -91,6 +158,8 @@ jobs:
           name: v${{ steps.vars.outputs.tag_version }}
           body_path: release_notes.md
           files: |
-            PubSub-Publisher-macOS-v${{ steps.vars.outputs.tag_version }}.zip
-            PubSub-Publisher-macOS-v${{ steps.vars.outputs.tag_version }}.zip.sha256
+            release-assets/PubSub-Publisher-macOS-arm64-v${{ steps.vars.outputs.tag_version }}.zip
+            release-assets/PubSub-Publisher-macOS-arm64-v${{ steps.vars.outputs.tag_version }}.zip.sha256
+            release-assets/PubSub-Publisher-macOS-x86_64-v${{ steps.vars.outputs.tag_version }}.zip
+            release-assets/PubSub-Publisher-macOS-x86_64-v${{ steps.vars.outputs.tag_version }}.zip.sha256
           fail_on_unmatched_files: true

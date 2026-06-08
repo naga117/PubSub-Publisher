@@ -1,8 +1,12 @@
+import argparse
+import os
+import platform
 import shutil
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from typing import Sequence
 
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -10,6 +14,35 @@ SPEC_FILE = BASE_DIR / "PubSub Publisher.spec"
 ASSETS_DIR = BASE_DIR / "pubsub_publisher" / "assets"
 ICON_PNG = ASSETS_DIR / "icon.png"
 ICON_ICNS = ASSETS_DIR / "AppIcon.icns"
+SUPPORTED_ARCHITECTURES = ("arm64", "x86_64")
+
+
+def _normalize_architecture(value: str) -> str:
+    normalized = value.strip().lower()
+    aliases = {
+        "aarch64": "arm64",
+        "amd64": "x86_64",
+        "x64": "x86_64",
+    }
+    normalized = aliases.get(normalized, normalized)
+    if normalized not in SUPPORTED_ARCHITECTURES:
+        supported = ", ".join(SUPPORTED_ARCHITECTURES)
+        raise ValueError(f"Unsupported architecture '{value}'. Expected one of: {supported}.")
+    return normalized
+
+
+def _python_architecture() -> str:
+    return _normalize_architecture(platform.machine())
+
+
+def _parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Build the macOS application bundle.")
+    parser.add_argument(
+        "--target-arch",
+        choices=SUPPORTED_ARCHITECTURES,
+        help="Target macOS architecture. Defaults to the current Python architecture.",
+    )
+    return parser.parse_args(argv)
 
 
 def _generate_icns_from_png(source_png: Path, output_icns: Path) -> None:
@@ -88,7 +121,16 @@ def _pyinstaller_executable() -> str:
     )
 
 
-def main() -> int:
+def main(argv: Sequence[str] | None = None) -> int:
+    args = _parse_args(argv)
+    python_arch = _python_architecture()
+    target_arch = args.target_arch or python_arch
+    if target_arch != python_arch:
+        raise RuntimeError(
+            f"Cannot build {target_arch} with a {python_arch} Python environment. "
+            f"Run this build with a native {target_arch} Python and dependencies."
+        )
+
     pyinstaller = _pyinstaller_executable()
     _ensure_macos_icon()
     cmd = [
@@ -99,8 +141,12 @@ def main() -> int:
         str(SPEC_FILE),
     ]
 
+    env = os.environ.copy()
+    env["PUBSUB_TARGET_ARCH"] = target_arch
+
+    print(f"Building PubSub Publisher for macOS {target_arch}")
     print("Running:", " ".join(cmd))
-    return subprocess.call(cmd, cwd=str(BASE_DIR))
+    return subprocess.call(cmd, cwd=str(BASE_DIR), env=env)
 
 
 if __name__ == "__main__":
